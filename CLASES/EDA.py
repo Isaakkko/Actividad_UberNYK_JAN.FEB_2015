@@ -55,17 +55,17 @@ class EDA:
         return fig
 
     # ---------- CALIDAD Y ESTADÍSTICAS ----------
-    def resumen_calidad(self):
+    def resumen_calidad(self): #Función para identificar valores nulos y contabilizar los valores unicos
         df = self._datos()
         print(f'Filas duplicadas: {df.duplicated().sum()}')
-        return pd.DataFrame({'tipo': df.dtypes.astype(str), 'nulos': df.isna().sum(),
-                             '% nulos': (df.isna().mean()*100).round(2), 'unicos': df.nunique()})
+        return pd.DataFrame({'tipo': df.dtypes.astype(str), 'nulos': df.isna().sum(), #Identifica los nulos isna().sum()
+                             '% nulos': (df.isna().mean()*100).round(2), 'unicos': df.nunique()}) #nunique() valores unicos
 
-    def validar_fechas(self):
+    def validar_fechas(self): #Funcion para identificar si existen valores nulos o faltantes con respecto a las fechas
         fechas = self._fechas()
         esperadas = pd.date_range('2015-01-01', '2015-02-28')
         print(f'Fechas nulas o inválidas: {fechas.isna().sum()}')
-        print(f'Fechas válidas fuera del periodo: {(fechas.notna() & ~fechas.isin(esperadas)).sum()}')
+        print(f'Fechas válidas fuera del periodo: {(fechas.notna() & ~fechas.isin(esperadas)).sum()}') #Revisa cada fila y devuelve True si la fecha no es nula
         print(f'Periodo observado: {fechas.min()} a {fechas.max()}')
         datos = self._datos().assign(fecha_validada=fechas)
         filas = []
@@ -76,7 +76,7 @@ class EDA:
                           'fechas_faltantes': ', '.join(faltan.strftime('%Y-%m-%d'))})
         return pd.DataFrame(filas)
 
-    def validar_consistencia(self):
+    def validar_consistencia(self):#Funcion para revisar que no existan datos duplicados, ausentes o incosnistentes en el df
         df = self._datos()
         fechas = self._fechas()
         claves = df.assign(date=fechas).loc[fechas.notna() & df[self.BASE].notna()]
@@ -92,13 +92,13 @@ class EDA:
                           'no_enteros': (s.notna() & (s % 1 != 0)).sum()})
         return pd.DataFrame(filas)
 
-    def describir_datos(self):
+    def describir_datos(self):#Funcion que muestra un resumen estadisticos de las variables numericas
         return self._datos()[self._numericas()].describe().round(2)
 
-    def describir_categoricas(self, variables=None):
+    def describir_categoricas(self, variables=None):#Funcion que muestra un resumen de la distribución de las variables categoricas
         return self._datos()[self._categoricas(variables)].describe()
 
-    def detectar_outliers(self, variables=None):
+    def detectar_outliers(self, variables=None):#Funcion que muestra los valores atipicos del df
         filas = []
         for c in self._numericas(variables):
             s = self._datos()[c].dropna()
